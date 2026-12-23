@@ -106,6 +106,22 @@ article .coverage{padding-top:6px}
 @media(max-height:630px){article .fold[aria-expanded=false] .heading{display:none}article .fold{padding:9px 0}article .frame{height:98px}}
 @media(max-width:350px){.tabs{gap:0}.tabs button{font-size:12px;padding:9px 5px}}
 @media(max-height:680px) and (min-width:801px){article .frame{height:104px}}
+
+.photo-score{position:absolute;left:12px;bottom:8px;background:#102121d9;color:white;font-size:12px;line-height:14px;padding:5px 10px;border-radius:20px;backdrop-filter:blur(6px);pointer-events:none}
+.detail .photo-score{bottom:12px}
+article{--gap:clamp(0px,calc(4dvh - 23px),5px)}
+article h2{margin-bottom:var(--gap)}
+article .content{padding-block:calc(10px + var(--gap)*1.8)}
+article .story{margin-top:calc(8px + var(--gap)*1.6)}
+body[data-mode="2"] article .story .fold{padding-block:calc(6px + var(--gap)*.8)}
+article .terms{margin-block:calc(8px + var(--gap)*1.8);padding-bottom:calc(7px + var(--gap)*1.4)}
+article .coverage{margin-block:calc(7px + var(--gap)*1.6) calc(6px + var(--gap));padding-top:calc(6px + var(--gap)*1.4)}
+article .actions{margin-top:calc(10px + var(--gap)*1.6)}
+@media(max-height:745px){article .photo-score{bottom:4px;padding-block:3px}}
+@media(min-width:801px) and (max-height:800px){article{--gap:3px}}
+@media(max-height:690px){article{--gap:1px}}
+@media(min-height:746px) and (max-height:800px){article{--gap:3px}}
+@media(max-height:600px){article{--gap:0px}}
 </style>
 <header><nav><div class="logo"><svg viewBox="0 0 36 36" fill="#007860"><path d="M1 14 18 2l17 12v20H20V17L1 30z"/><path d="M1 34 16 24v10z" fill="#25bb94"/></svg>ВЗАЛОГ</div><button onclick="help()">Как это работает <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M9 10a3 3 0 1 1 4 2.8q-1 .4-1 2M12 16v2"/></svg></button></nav></header>
 <main><section><div class="tools"><h1>Витрина займов</h1></div><div class="tabs" id="tabs"></div></section><div id="grid"></div>
@@ -126,7 +142,7 @@ function gallery(i,big=false){
  <div class="frame" onpointerdown="this.start=event.clientX" onpointerup="if(Math.abs(event.clientX-this.start)>40) slide(${i},selected[${i}]+Math.sign(this.start-event.clientX))">
  <div class="photo" role="img" aria-label="${photos[i][n]}" style="--x:${n*50}%"></div>
  ${[-1,1].map(d=>`<button class="arrow" aria-label="${d<0?'Предыдущее':'Следующее'} фото" onclick="slide(${i},selected[${i}]+${d})"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>`).join('')}
- <span class="count" aria-live="polite">${n+1} / 3</span></div>
+ <span class="photo-score">Рейтинг <b>${lots[i].score}/10</b></span><span class="count" aria-live="polite">${n+1} / 3</span></div>
  ${big?`<div class="thumbs">${photos[i].map((label,j)=>`<button class="photo" style="--x:${j*50}%" aria-label="${label}" aria-pressed="${n===j}" onclick="slide(${i},${j})"></button>`).join('')}</div>`:''}</div>`
 }
 function slide(i,j){
@@ -235,7 +251,7 @@ function funding(l,p){
 
 function compact(l){
  const p=Math.round(l.raised/l.sum*100)
- return `<div class="row"><h2>${l.name}</h2><span class="rating"><span class="bars">▂▄▆</span> Рейтинг ${l.score}/10</span></div>
+ return `<div class="row"><h2>${l.name}</h2></div>
  <small>${l.region} · ${l.type.split(', ')[1].split(' и ')[0]}${l.metro?' · <span class="metro"><b>М</b> '+l.metro+'</span>':''}</small>
  ${story(l)}
  <div class="terms"><div><small>Годовых</small><strong class="green">${l.rate}%</strong></div><div><small>Срок займа</small><strong>${l.term} мес.</strong></div><div><small>Мин. вклад</small><strong>${rub(l.min)}</strong></div></div>
@@ -247,7 +263,7 @@ function compact(l){
 }
 function summary(l,full=false){
 const p=+(100*l.raised/l.sum).toFixed(1)
-return `<div class="row"><span class="status">Идёт сбор</span><span class="rating"><span class="bars">▂▄▆ </span> Рейтинг ${l.score}/10</span></div>
+return `<div class="row"><span class="status">Идёт сбор</span></div>
 <h2>${l.name}</h2><small>${l.region} · ${l.type.split(', ')[1].split(' и ')[0]}</small>
 ${l.metro?`<small class="metro"> · <b>М</b> ${l.metro}</small>`:''}
 ${full?`<div style="margin-top:8px">${l.purpose}</div>`:story(l)}<div class="metrics"><div><small>Ставка годовых</small><strong>${l.rate}%</strong></div><div><small>Срок займа</small><strong>${l.term} мес.</strong></div></div>
