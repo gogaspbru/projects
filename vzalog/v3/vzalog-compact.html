@@ -122,6 +122,18 @@ article .actions{margin-top:calc(10px + var(--gap)*1.6)}
 @media(max-height:690px){article{--gap:1px}}
 @media(min-height:746px) and (max-height:800px){article{--gap:3px}}
 @media(max-height:600px){article{--gap:0px}}
+
+.detail details{border-top:1px solid var(--line)}
+.detail summary{cursor:pointer;display:flex;align-items:center;justify-content:space-between;font-size:17px;font-weight:bold;padding:16px 0;gap:8px}
+.detail summary::-webkit-details-marker{display:none}
+.detail summary svg{color:var(--g);flex:none}
+.detail details[open] summary svg{transform:rotate(180deg)}
+.detail details[open] summary{color:var(--g)}
+.detail details .box{margin:0 0 14px}
+.detail details summary small{margin-left:auto;font-size:13px;font-weight:bold;color:var(--g);white-space:nowrap}
+.detail details p{margin-top:4px}
+.detail details .line{flex-wrap:wrap}
+@media(max-width:420px){.detail summary{font-size:15px}.detail details summary small{font-size:12px}}
 </style>
 <header><nav><div class="logo"><svg viewBox="0 0 36 36" fill="#007860"><path d="M1 14 18 2l17 12v20H20V17L1 30z"/><path d="M1 34 16 24v10z" fill="#25bb94"/></svg>ВЗАЛОГ</div><button onclick="help()">Как это работает <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M9 10a3 3 0 1 1 4 2.8q-1 .4-1 2M12 16v2"/></svg></button></nav></header>
 <main><section><div class="tools"><h1>Витрина займов</h1></div><div class="tabs" id="tabs"></div></section><div id="grid"></div>
@@ -283,16 +295,27 @@ function show(title,html){
 modal.innerHTML=`<div class="top row"><b id="heading">${title}</b><button class="close" aria-label="Закрыть" onclick="modal.close()">×</button></div><div class="detail">${html}</div>`
 tick();modal.showModal();modal.scrollTop=0
 }
+const profiles=[
+ ['Строительная компания','Компания производит модули для загородных домов и собирает их на участках заказчиков. Основную выручку она получает после приёмки готовых домов.'],
+ ['Подрядчик по электромонтажу','Компания монтирует инженерные сети в коммерческих зданиях. Заказчики оплачивают работы по этапам после подписания актов приёмки.'],
+ ['Владелец гостиницы','Предприниматель сдаёт номера и помещения в аренду. Выручка зависит от сезона и загрузки гостиницы. Ремонт запланирован поэтажно, чтобы продолжать принимать гостей.']
+]
 function details(i){
 const l=lots[i]
 show('Заём № '+l.id,`${gallery(i,true)}${summary(l,true)}
-<h3>Цель займа</h3><p>${l.desc}</p><h3>Как вернут заём</h3><p>${l.repay}</p>
-${line('Проценты','Ежемесячно')}${line('Основной долг','В конце срока')}
-<h3>Залог</h3><p><b>${l.type}</b> · ${l.region}</p><p>${l.asset}</p>
-<p class="muted">Сумма займа составляет ${ltv(l)} от рыночной оценки залога (LTV). При продаже цена может оказаться ниже оценки.</p>
+<details open><summary>О сделке и участниках${arrow}</summary>
+${line('Заёмщик',profiles[i][0])}${line('Залогодатель','Заёмщик')}${line('Займодавцы','Инвесторы площадки')}
+<p><b>Цель займа</b></p><p>${l.desc}</p><p><b>Источник погашения</b></p><p>${l.repay}</p></details>
+<details><summary>О залоге${arrow}</summary>
+<p><b>${l.type}</b> · ${l.region}${l.metro?' · м. '+l.metro:''}</p><p>${l.asset}</p>
+${line('Рыночная оценка',rub(l.value))}${line('LTV',ltv(l))}
+<p class="muted">Сумма займа составляет ${ltv(l)} от рыночной оценки залога. При продаже цена может оказаться ниже оценки.</p></details>
+<details><summary>О бизнесе${arrow}</summary><p>${profiles[i][1]}</p></details>
+<details open><summary>Доходность инвестора<small>${l.rate}% годовых</small>${arrow}</summary>
+${line('Срок займа',l.term+' мес.')}${line('Выплата процентов','Ежемесячно')}${line('Возврат основного долга','В конце срока')}
 <div class="box"><h3 style="margin-top:0">Калькулятор доходности</h3>
 <p id="calc-note">Меняйте сумму, чтобы сравнить примерный доход. Расчёт обновляется автоматически, без оформления заявки и списания денег.</p>
-<label for="amount"><b>Сумма для расчёта, ₽</b></label><input aria-describedby="calc-note" id="amount" type="number" step="1" min="${l.min}" max="${l.sum-l.raised}" value="${Math.min(l.sum-l.raised,100000)}" oninput="calculate(${i})"><div id="result" aria-live="polite"></div><small>Примерный доход до налогов и комиссий при своевременных выплатах. Доход не гарантирован.</small></div>
+<label for="amount"><b>Сумма для расчёта, ₽</b></label><input aria-describedby="calc-note" id="amount" type="number" step="1" min="${l.min}" max="${l.sum-l.raised}" value="${Math.min(l.sum-l.raised,Math.max(l.min,l.defaultAmount??100000))}" oninput="calculate(${i})"><div id="result" aria-live="polite"></div><small>Примерный доход до налогов и комиссий при своевременных выплатах. Доход не гарантирован.</small></div></details>
 <div class="actions"><button class="primary" id="invest" onclick="location.href='?cabinet=${l.id}'">Перейти в личный кабинет</button></div>`)
 calculate(i)
 
@@ -301,7 +324,7 @@ function calculate(i){
 const l=lots[i],n=amount.valueAsNumber,monthly=n*l.rate/1200
 invest.disabled=l.end<=Date.now()||!amount.validity.valid||!n
 invest.style.opacity=invest.disabled ? .45 : 1
-result.innerHTML=invest.disabled?`<p>Введите целую сумму от ${rub(l.min)} до ${rub(l.sum-l.raised)}.</p>`:line('Проценты в месяц',rub(monthly))+line('Доход за весь срок',rub(monthly*l.term))+line('Возврат в конце срока без процентов',rub(n))
+result.innerHTML=invest.disabled?`<p>Введите целую сумму от ${rub(l.min)} до ${rub(l.sum-l.raised)}.</p>`:line('Проценты в месяц',rub(monthly))+line('Доход за весь срок',rub(monthly*l.term))+line('Возврат основного долга',rub(n))+line('Всего с процентами',rub(n+monthly*l.term))
 }
 
 function cabinet(){
