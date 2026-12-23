@@ -18,7 +18,11 @@
 .thumbs{display:flex;gap:10px;margin:10px 3px}
 .thumbs button{width:min(28%,92px);border-radius:7px}
 .thumbs [aria-pressed=true]{outline:2px solid var(--g);outline-offset:2px}
-.account{display:grid;grid-template-columns:2fr 3fr;gap:22px;align-items:start;margin-bottom:32px}@media(max-width:760px){.account{grid-template-columns:1fr}.account .photo{display:none}}.actions .primary:disabled{opacity:.45;cursor:default}</style>
+.login{min-height:100dvh;width:min(100%,440px);padding:24px;display:grid;align-content:center;gap:14px}
+.login h1{font-size:clamp(28px,6vw,36px);margin-bottom:14px}
+.login label{font-weight:bold}
+.login input:focus{outline:2px solid var(--g)}
+.actions .primary:disabled{opacity:.45;cursor:default}</style>
 <header><nav><div class="logo"><svg viewBox="0 0 36 36" fill="#007860"><path d="M1 14 18 2l17 12v20H20V17L1 30z"/><path d="M1 34 16 24v10z" fill="#25bb94"/></svg>ВЗАЛОГ</div><button onclick="help()">Как это работает <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M9 10a3 3 0 1 1 4 2.8q-1 .4-1 2M12 16v2"/></svg></button></nav></header>
 <main><section><h1>Витрина займов</h1><div class="tabs" id="tabs"></div></section><div id="grid"></div>
 <footer>Демонстрационная витрина. Все сделки вымышлены. Изображения созданы с помощью ИИ. Инвестиции связаны с риском потери средств.</footer></main>
@@ -123,7 +127,7 @@ ${line('Проценты','Ежемесячно')}${line('Основной до�
 <div class="box"><h3 style="margin-top:0">Калькулятор доходности</h3>
 <p id="calc-note">Меняйте сумму, чтобы сравнить примерный доход. Расчёт обновляется автоматически, без оформления заявки и списания денег.</p>
 <label for="amount"><b>Сумма для расчёта, ₽</b></label><input aria-describedby="calc-note" id="amount" type="number" step="1" min="${l.min}" max="${l.sum-l.raised}" value="${Math.min(l.sum-l.raised,100000)}" oninput="calculate(${i})"><div id="result" aria-live="polite"></div><small>Примерный доход до налогов и комиссий при своевременных выплатах. Доход не гарантирован.</small></div>
-<div class="actions"><button class="primary" id="invest" onclick="location.href='?cabinet=${l.id}&amount='+amount.valueAsNumber">Перейти в личный кабинет</button></div><p class="muted">В личном кабинете вы сможете изменить сумму расчёта.</p>`)
+<div class="actions"><button class="primary" id="invest" onclick="location.href='?cabinet=${l.id}'">Перейти в личный кабинет</button></div>`)
 calculate(i)
 
 }
@@ -134,28 +138,15 @@ invest.style.opacity=invest.disabled ? .45 : 1
 result.innerHTML=invest.disabled?`<p>Введите целую сумму от ${rub(l.min)} до ${rub(l.sum-l.raised)}.</p>`:line('Проценты в месяц',rub(monthly))+line('Доход за весь срок',rub(monthly*l.term))+line('Возврат в конце срока без процентов',rub(n))
 }
 
-function cabinet(l,requested){
- const i=l.i
+function cabinet(){
  document.title='Личный кабинет · ВЗАЛОГ'
- document.querySelector('main').innerHTML=`
- <section><a class="green" href="${location.pathname.split('/').pop()||'./'}">← К витрине займов</a>
- <h1 style="margin-top:18px">Личный кабинет</h1></section>
- <div class="account">
- <article><div class="photo" style="--x:0%;--y:${i*50}%"></div>
- <div class="content"><b class="green">Заём № ${l.id}</b><h2>${l.name}</h2><small>${l.region}</small>
- <p>${l.purpose}</p>${line('Годовая ставка',l.rate+'%')}${line('Срок займа',l.term+' мес.')}${line('Доступно для вложения',rub(l.sum-l.raised))}</div></article>
- <article class="content"><span class="status">Демо-режим</span><h2>Расчёт инвестиции</h2>
- <div class="box"><label for="amount"><b>Сумма инвестиции, ₽</b></label><input id="amount" type="number" step="1" min="${l.min}" max="${l.sum-l.raised}" value="${Math.min(l.sum-l.raised,100000)}" oninput="calculate(${i})"><div id="result" aria-live="polite"></div><small>Примерный доход до налогов и комиссий при своевременных выплатах. Доход не гарантирован.</small></div>
-
- <div class="actions"><button class="primary" id="invest">Проверить расчёт</button></div>
- <p id="check" role="status" style="margin-top:16px"></p>
- <small>Заявка не отправляется. Деньги не списываются.</small></article></div>`
- if(Number.isSafeInteger(requested)&&requested>=l.min&&requested<=l.sum-l.raised) amount.value=requested
- calculate(i)
- amount.addEventListener('input',()=>check.textContent='')
- invest.onclick=()=>check.textContent='При вложении '+rub(amount.valueAsNumber)+' сумма возврата с процентами за весь срок составит '+rub(amount.valueAsNumber*(1+l.term*l.rate/1200))+' до налогов и комиссий.'
+ document.body.innerHTML=`<main class="login">
+ <h1>Личный кабинет</h1>
+ <label>Логин<input type="text" autocomplete="off"></label>
+ <label>Пароль<input type="password" autocomplete="off"></label>
+ </main>`
 }
-function help(){show('Как это работает',`<h3>Выберите заём</h3><p>В заголовке карточки указан тип залога. Нажмите «Подробнее», чтобы узнать цель займа, источник погашения и характеристики недвижимости.</p><p>LTV показывает, какую долю от оценки залога составляет сумма займа. Рейтинг по шкале от 1 до 10 приведён для примера.</p><h3>Рассчитайте доход</h3><p>«Инвестировать» переводит в личный кабинет с выбранным займом. Для оценки месячных процентов мы умножаем сумму вложения на годовую ставку и делим на 12. Заёмщик может задержать выплаты или не вернуть долг.</p>`)}
+function help(){show('Как это работает',`<h3>Выберите заём</h3><p>В заголовке карточки указан тип залога. Нажмите «Подробнее», чтобы узнать цель займа, источник погашения и характеристики недвижимости.</p><p>LTV показывает, какую долю от оценки залога составляет сумма займа. Рейтинг по шкале от 1 до 10 приведён для примера.</p><h3>Рассчитайте доход</h3><p>«Инвестировать» открывает страницу входа в личный кабинет. Для оценки месячных процентов мы умножаем сумму вложения на годовую ставку и делим на 12. Заёмщик может задержать выплаты или не вернуть долг.</p>`)}
 async function shareLot(id){
 const url=location.href.split('#')[0]+'#lot-'+id
 if(location.protocol==='file:'){show('Ссылка на заём № '+id,'<p>Файл открыт на компьютере. Чтобы показать карточку другому человеку, передайте ему HTML-файл и номер займа. После публикации сайта кнопка скопирует прямую ссылку.</p>');return}
@@ -166,6 +157,6 @@ function route(){const l=lots.find(l=>'#lot-'+l.id===location.hash);if(l)details
 modal.onclose=()=>{if(location.hash.startsWith('#lot-'))history.replaceState(null,'',location.href.split('#')[0])}
 const params=new URLSearchParams(location.search)
 const loan=lots.find(l=>String(l.id)===params.get('cabinet'))
-if(loan) cabinet(loan,Number(params.get('amount')))
+if(loan) cabinet()
 else {render(0);route();window.onhashchange=route}
 </script></html>
