@@ -18,7 +18,7 @@
 .thumbs{display:flex;gap:10px;margin:10px 3px}
 .thumbs button{width:min(28%,92px);border-radius:7px}
 .thumbs [aria-pressed=true]{outline:2px solid var(--g);outline-offset:2px}
-</style>
+.account{display:grid;grid-template-columns:2fr 3fr;gap:22px;align-items:start;margin-bottom:32px}@media(max-width:760px){.account{grid-template-columns:1fr}.account .photo{display:none}}</style>
 <header><nav><div class="logo"><svg viewBox="0 0 36 36" fill="#007860"><path d="M1 14 18 2l17 12v20H20V17L1 30z"/><path d="M1 34 16 24v10z" fill="#25bb94"/></svg>ВЗАЛОГ</div><button onclick="help()">Как это работает <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M9 10a3 3 0 1 1 4 2.8q-1 .4-1 2M12 16v2"/></svg></button></nav></header>
 <main><section><h1>Витрина займов</h1><div class="tabs" id="tabs"></div></section><div id="grid"></div>
 <footer>Демонстрационная витрина. Все сделки вымышлены. Изображения созданы с помощью ИИ. Инвестиции связаны с риском потери средств.</footer></main>
@@ -74,13 +74,13 @@ function render(idx){
 tabs.innerHTML=['Все займы','Дома','Квартиры','Гостиницы'].map((t,j)=>`<button aria-pressed="${idx===j}" class="${idx===j?'on':''}" onclick="render(${j})">${t}</button>`).join('')
 grid.innerHTML=lots.filter(l=>!idx||l.i===idx-1).map(l=>`<article><div class="art">${gallery(l.i)}<div class="overlay row"><span class="tag">№ ${l.id}</span><button class="share" aria-label="Скопировать ссылку на заём № ${l.id}" title="Скопировать ссылку" onclick="shareLot(${l.id})"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="18" cy="19" r="3"/><circle cx="6" cy="12" r="3"/><path d="M9 10l6-4M9 14l6 4"/></svg></button></div></div>
 <div class="content">${summary(l)}<small>Проценты ежемесячно<br>Основной долг в конце срока</small>
-<div class="actions"><button onclick="details(${l.i})">Подробнее</button><button class="primary" onclick="details(${l.i},true)">Инвестировать</button></div></div></article>`).join('')
+<div class="actions"><button onclick="details(${l.i})">Подробнее</button><button class="primary" onclick="location.href='?cabinet=${l.id}'">Инвестировать</button></div></div></article>`).join('')
 }
 function show(title,html){
 modal.innerHTML=`<div class="top row"><b id="heading">${title}</b><button class="close" aria-label="Закрыть" onclick="modal.close()">×</button></div><div class="detail">${html}</div>`
 modal.showModal();modal.scrollTop=0
 }
-function details(i,focus){
+function details(i){
 const l=lots[i]
 show('Заём № '+l.id,`${gallery(i,true)}${summary(l)}
 <h3>Цель займа</h3><p>${l.desc}</p><h3>Как вернут заём</h3><p>${l.repay}</p>
@@ -88,9 +88,9 @@ ${line('Проценты','Ежемесячно')}${line('Основной до�
 <h3>Залог</h3><p><b>${l.type}</b> · ${l.region}</p><p>${l.asset}</p>
 <p class="muted">Сумма займа составляет ${ltv(l)} от рыночной оценки залога (LTV). При продаже цена может оказаться ниже оценки.</p>
 <div class="box"><label for="amount"><b>Сумма инвестиции, ₽</b></label><input id="amount" type="number" step="1" min="${l.min}" max="${l.sum-l.raised}" value="${Math.min(l.sum-l.raised,100000)}" oninput="calculate(${i})"><div id="result" aria-live="polite"></div><small>Примерный доход до налогов и комиссий при своевременных выплатах. Доход не гарантирован.</small></div>
-<div class="actions"><button class="primary" id="invest" onclick="confirmDemo(${i})">Инвестировать</button></div><p class="muted">Демо-режим. Заявка не отправляется, деньги не списываются.</p>`)
+<div class="actions"><button class="primary" id="invest" onclick="location.href='?cabinet=${l.id}&amount='+amount.valueAsNumber">Инвестировать</button></div><p class="muted">Демо-режим. Заявка не отправляется, деньги не списываются.</p>`)
 calculate(i)
-if(focus){amount.focus();amount.select();modal.scrollTop=modal.scrollHeight}
+
 }
 function calculate(i){
 const l=lots[i],n=amount.valueAsNumber,monthly=n*l.rate/1200
@@ -98,11 +98,29 @@ invest.disabled=!amount.validity.valid||!n
 invest.style.opacity=invest.disabled ? .45 : 1
 result.innerHTML=invest.disabled?`<p>Введите целую сумму от ${rub(l.min)} до ${rub(l.sum-l.raised)}.</p>`:line('Проценты в месяц',rub(monthly))+line('Доход за весь срок',rub(monthly*l.term))+line('Возврат в конце срока без процентов',rub(n))
 }
-function confirmDemo(i){
-const n=amount.valueAsNumber,l=lots[i]
-show('Расчёт по займу № '+l.id,`<h3>Инвестиция ${rub(n)}</h3><p>За ${l.term} мес. при ставке ${l.rate}% годовых расчётный доход составит ${rub(n*l.rate*l.term/1200)} до налогов и комиссий.</p><p>Это демонстрация. Заявка не создана, деньги не списаны.</p><div class="actions"><button onclick="modal.close()">К витрине</button></div>`)
+
+function cabinet(l,requested){
+ const i=l.i
+ document.title='Личный кабинет · ВЗАЛОГ'
+ document.querySelector('main').innerHTML=`
+ <section><a class="green" href="${location.pathname.split('/').pop()||'./'}">← К витрине займов</a>
+ <h1 style="margin-top:18px">Личный кабинет</h1></section>
+ <div class="account">
+ <article><div class="photo" style="--x:0%;--y:${i*50}%"></div>
+ <div class="content"><b class="green">Заём № ${l.id}</b><h2>${l.name}</h2><small>${l.region}</small>
+ <p>${l.purpose}</p>${line('Годовая ставка',l.rate+'%')}${line('Срок займа',l.term+' мес.')}${line('Доступно для вложения',rub(l.sum-l.raised))}</div></article>
+ <article class="content"><span class="status">Демо-режим</span><h2>Расчёт инвестиции</h2>
+ <div class="box"><label for="amount"><b>Сумма инвестиции, ₽</b></label><input id="amount" type="number" step="1" min="${l.min}" max="${l.sum-l.raised}" value="${Math.min(l.sum-l.raised,100000)}" oninput="calculate(${i})"><div id="result" aria-live="polite"></div><small>Примерный доход до налогов и комиссий при своевременных выплатах. Доход не гарантирован.</small></div>
+
+ <div class="actions"><button class="primary" id="invest">Проверить расчёт</button></div>
+ <p id="check" role="status" style="margin-top:16px"></p>
+ <small>Заявка не отправляется. Деньги не списываются.</small></article></div>`
+ if(Number.isSafeInteger(requested)&&requested>=l.min&&requested<=l.sum-l.raised) amount.value=requested
+ calculate(i)
+ amount.addEventListener('input',()=>check.textContent='')
+ invest.onclick=()=>check.textContent='При вложении '+rub(amount.valueAsNumber)+' сумма возврата с процентами за весь срок составит '+rub(amount.valueAsNumber*(1+l.term*l.rate/1200))+' до налогов и комиссий.'
 }
-function help(){show('Как это работает',`<h3>Выберите заём</h3><p>В заголовке карточки указан тип залога. Нажмите «Подробнее», чтобы узнать цель займа, источник погашения и характеристики недвижимости.</p><p>LTV показывает, какую долю от оценки залога составляет сумма займа. Рейтинг по шкале от 1 до 10 приведён для примера.</p><h3>Рассчитайте доход</h3><p>«Инвестировать» открывает калькулятор. Для оценки месячных процентов мы умножаем сумму вложения на годовую ставку и делим на 12. Заёмщик может задержать выплаты или не вернуть долг.</p>`)}
+function help(){show('Как это работает',`<h3>Выберите заём</h3><p>В заголовке карточки указан тип залога. Нажмите «Подробнее», чтобы узнать цель займа, источник погашения и характеристики недвижимости.</p><p>LTV показывает, какую долю от оценки залога составляет сумма займа. Рейтинг по шкале от 1 до 10 приведён для примера.</p><h3>Рассчитайте доход</h3><p>«Инвестировать» переводит в личный кабинет с выбранным займом. Для оценки месячных процентов мы умножаем сумму вложения на годовую ставку и делим на 12. Заёмщик может задержать выплаты или не вернуть долг.</p>`)}
 async function shareLot(id){
 const url=location.href.split('#')[0]+'#lot-'+id
 if(location.protocol==='file:'){show('Ссылка на заём № '+id,'<p>Файл открыт на компьютере. Чтобы показать карточку другому человеку, передайте ему HTML-файл и номер займа. После публикации сайта кнопка скопирует прямую ссылку.</p>');return}
@@ -111,5 +129,8 @@ try{await navigator.clipboard.writeText(url);toast.textContent='Ссылка с�
 modal.onclick=e=>{if(e.target===modal){const r=modal.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)modal.close()}}
 function route(){const l=lots.find(l=>'#lot-'+l.id===location.hash);if(l)details(l.i)}
 modal.onclose=()=>{if(location.hash.startsWith('#lot-'))history.replaceState(null,'',location.href.split('#')[0])}
-render(0);route();window.onhashchange=route
+const params=new URLSearchParams(location.search)
+const loan=lots.find(l=>String(l.id)===params.get('cabinet'))
+if(loan) cabinet(loan,Number(params.get('amount')))
+else {render(0);route();window.onhashchange=route}
 </script></html>
