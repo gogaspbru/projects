@@ -120,8 +120,10 @@ show('Заём № '+l.id,`${gallery(i,true)}${summary(l,true)}
 ${line('Проценты','Ежемесячно')}${line('Основной долг','В конце срока')}
 <h3>Залог</h3><p><b>${l.type}</b> · ${l.region}</p><p>${l.asset}</p>
 <p class="muted">Сумма займа составляет ${ltv(l)} от рыночной оценки залога (LTV). При продаже цена может оказаться ниже оценки.</p>
-<div class="box"><label for="amount"><b>Сумма инвестиции, ₽</b></label><input id="amount" type="number" step="1" min="${l.min}" max="${l.sum-l.raised}" value="${Math.min(l.sum-l.raised,100000)}" oninput="calculate(${i})"><div id="result" aria-live="polite"></div><small>Примерный доход до налогов и комиссий при своевременных выплатах. Доход не гарантирован.</small></div>
-<div class="actions"><button class="primary" id="invest" onclick="location.href='?cabinet=${l.id}&amount='+amount.valueAsNumber">Инвестировать</button></div><p class="muted">Демо-режим. Заявка не отправляется, деньги не списываются.</p>`)
+<div class="box"><h3 style="margin-top:0">Калькулятор доходности</h3>
+<p id="calc-note">Меняйте сумму, чтобы сравнить примерный доход. Расчёт обновляется автоматически, без оформления заявки и списания денег.</p>
+<label for="amount"><b>Сумма для расчёта, ₽</b></label><input aria-describedby="calc-note" id="amount" type="number" step="1" min="${l.min}" max="${l.sum-l.raised}" value="${Math.min(l.sum-l.raised,100000)}" oninput="calculate(${i})"><div id="result" aria-live="polite"></div><small>Примерный доход до налогов и комиссий при своевременных выплатах. Доход не гарантирован.</small></div>
+<div class="actions"><button class="primary" id="invest" onclick="location.href='?cabinet=${l.id}&amount='+amount.valueAsNumber">Перейти в личный кабинет</button></div><p class="muted">В личном кабинете вы сможете изменить сумму расчёта.</p>`)
 calculate(i)
 
 }
