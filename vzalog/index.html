@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ВЗАЛОГ · Витрина займов</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6f5;color:#162d30;font:15px Arial,sans-serif;--g:#007860;--line:#e1e7e5}main,nav{max-width:1250px;margin:auto;padding:0 32px}header{background:white;border-bottom:1px solid var(--line)}nav,.row,.actions,.logo,button,.tabs{display:flex;align-items:center;gap:8px}nav,.row{justify-content:space-between}nav{height:74px}.logo{font-size:23px;font-weight:900;letter-spacing:-1px}.logo svg{width:36px}button,input{font:inherit;color:inherit}button{border:none;background:none;cursor:pointer;font-size:14px;font-weight:600;justify-content:center;padding:0;transition:.18s}button:hover{filter:brightness(.91);color:var(--g)}svg{width:19px}h1{font-size:clamp(29px,3vw,40px);letter-spacing:-1.6px;margin:0}section{margin:40px 0 25px}.tabs{gap:4px;margin-top:22px;flex-wrap:wrap}.tabs button{padding:10px 17px;border-radius:22px;color:#526466}.tabs .on{background:#193b3b;color:white}#grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}article,dialog{background:white;border-radius:21px;overflow:hidden;border:1px solid var(--line);box-shadow:0 4px 14px #18342d06}article{min-width:0}.art{position:relative}.art>svg{display:block;width:100%}.overlay{position:absolute;inset:15px 16px auto}.tag,.share,.close{background:#fffffff5;border-radius:24px;padding:8px 12px;font-size:13px;font-weight:bold}.share,.close{width:35px;height:35px;padding:0}.content{padding:21px 22px 23px}.status{color:var(--g);font-size:13px;font-weight:bold}.status:before{content:'';display:inline-block;width:7px;height:7px;background:#0ab686;border-radius:100%;margin-right:7px}.rating{font-size:13px;display:flex;align-items:center;gap:6px}.bars{color:var(--g);letter-spacing:-2px;margin-right:3px}h2{font-size:23px;letter-spacing:-.7px;margin:12px 0 6px}small,.muted,footer{font-size:14px;color:#627476;line-height:1.45}.metrics{display:grid;grid-template-columns:1fr 1fr;margin:15px 0;padding:13px 0;border-block:1px solid var(--line)}.metrics div+div{padding-left:20px;border-left:1px solid var(--line)}strong{display:block;font-size:25px;letter-spacing:-.7px;margin-top:4px}.green,.metrics div:first-child strong{color:var(--g)}.track{height:7px;background:#e5efec;border-radius:9px;margin:10px 0 17px}.track div{height:100%;background:#0baa87;border-radius:9px}.line{margin:10px 0;font-size:14px}.line b{text-align:right}.actions{margin-top:22px}.actions button{height:46px;border-radius:11px;flex:1;background:#eaf4f1;color:var(--g)}.actions .primary{background:var(--g);color:white;flex:1.25}footer{margin:24px 0 40px;font-size:13px}dialog{padding:0;width:min(760px,94vw);max-height:91dvh;overflow:auto;color:inherit}dialog::backdrop{background:#0c2229a8;backdrop-filter:blur(4px)}body:has(dialog[open]){overflow:hidden}.top{position:sticky;top:0;background:white;z-index:2;border-bottom:1px solid var(--line);padding:12px 22px}.close{background:#eff3f2;font-size:24px;font-weight:400}.detail{padding:4px 26px 26px}h3{margin:24px 0 10px;font-size:19px}p{line-height:1.55;margin:6px 0 15px}.box{padding:16px;background:#f2f7f5;border-radius:14px;margin-top:16px}input{width:100%;padding:12px;border:1px solid #aebfba;border-radius:10px;margin:8px 0;font-size:20px}#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#143631;color:white;padding:13px 20px;border-radius:12px}#toast:empty{display:none}
+@media(max-width:1090px){#grid{grid-template-columns:repeat(2,1fr)}main,nav{padding:0 20px}}
+@media(max-width:725px){#grid{grid-template-columns:1fr}main,nav{max-width:490px;padding:0 13px}nav{height:62px}section{margin:26px 0 18px}.tabs button{font-size:13px;padding:9px 10px}.tabs{margin-top:16px}.content,.detail{padding:16px}.logo{font-size:19px}.line,small{font-size:13px}.metrics div+div{padding-left:12px}strong{font-size:22px}h2{font-size:21px}.actions button{font-size:13px}.row{flex-wrap:wrap}}
+</style>
+<header><nav><div class="logo"><svg viewBox="0 0 36 36" fill="#007860"><path d="M1 14 18 2l17 12v20H20V17L1 30z"/><path d="M1 34 16 24v10z" fill="#25bb94"/></svg>ВЗАЛОГ</div><button onclick="help()">Как это работает <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M9 10a3 3 0 1 1 4 2.8q-1 .4-1 2M12 16v2"/></svg></button></nav></header>
+<main><section><h1>Витрина займов</h1><div class="tabs" id="tabs"></div></section><div id="grid"></div>
+<footer>Демонстрационная витрина. Все сделки вымышлены. Инвестиции связаны с риском потери средств.</footer></main>
+<dialog id="modal" aria-labelledby="heading"></dialog><div id="toast" role="status"></div>
+<script>
+const lots=[
+[9011,'Загородный дом','Московская область','Дом, 186 м² и участок 10 соток',24,12,2500000,1625000,10000,6250000,8,'Строительство модульных домов','Застройщик закупает древесину и утеплитель для двух домов. Сборка пройдёт на производстве, затем бригада смонтирует дома на участках покупателей.','Проценты застройщик платит из текущей выручки. Основной долг планирует вернуть после продажи домов.','В залоге готовый двухэтажный дом с круглогодичным подъездом и подключёнными коммуникациями. Строящиеся дома в залог не входят.'],
+[35328,'Квартира','Москва','Квартира, 115 м²',25,24,22000000,9240000,50000,66000000,7,'Закупка оборудования','Подрядчику нужны средства для закупки электротехнического оборудования и аренды техники на время монтажа инженерных сетей.','Проценты выплачиваются из выручки по действующим договорам. Заёмщик планирует погасить долг после приёмки работ заказчиком.','Трёхкомнатная квартира с отделкой в современном жилом комплексе. В залог передаётся вся квартира.'],
+[11774,'Гостиница','Краснодарский край','Гостиница, 615 м² и участок 4 сотки',26,18,8500000,6970000,25000,18400000,9,'Обновление номерного фонда','Владелец гостиницы планирует заменить мебель в номерах и модернизировать систему отопления до начала зимнего сезона.','Проценты и основной долг планируется выплатить из доходов от размещения гостей и аренды помещений.','Трёхэтажная гостиница в горной местности. Оценка включает здание и земельный участок. Мебель и оборудование в неё не входят.']
+].map(([id,name,region,type,rate,term,sum,raised,min,value,score,purpose,desc,repay,asset],i)=>({id,name,region,type,rate,term,sum,raised,min,value,score,purpose,desc,repay,asset,i}))
+const repeat=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('')
+function art(i){
+const [sky,base,far,near,dark,wall]=[['#81b5cf','#ffe4b2','#8aa5a0','#476f65','#153d39','#b77645'],['#80afd3','#ffe8d9','#a3acbb','#637f8d','#213d50','#d89b6d'],['#eeab8c','#ffeac3','#a58b98','#686879','#303746','#ae6444']][i]
+const trees=(n,y,s)=>repeat(n,j=>`<path transform="translate(${j*820/n-6} ${y}) scale(${s*(.45+Math.sin(j*73)**2)})" d="M0 0l-37 0 18-34h-12l18-35h-9L0-133l22 64h-9l18 35H20L37 0Z"/>`)
+const windows=(n,x,y,w,h)=>repeat(n,j=>`<rect x="${x+j*w}" y="${y}" width="${w-6}" height="${h}" fill="url(#glass${i})"/>`)
+return `<svg viewBox="0 0 800 352" aria-hidden="true"><defs><linearGradient id="sky${i}" x2="0" y2="1"><stop stop-color="${sky}"/><stop offset="1" stop-color="${base}"/></linearGradient><linearGradient id="glass${i}" x2=".35" y2="1"><stop stop-color="${dark}"/><stop offset=".55" stop-color="${near}"/><stop offset="1" stop-color="#ffce87"/></linearGradient></defs>
+<path fill="url(#sky${i})" d="M0 0H800V352H0Z"/><circle cx="${i===1?184:621}" cy="105" r="48" fill="#fff3cd"/>
+<path fill="${far}" d="M0 180L110 124 144 135 229 84 346 172 489 121 555 151 713 63 800 127V352H0Z"/>
+<path fill="${near}" d="M0 130L247 211 422 160 560 212 800 126V352H0Z"/><g fill="${near}">${trees(38,260,.8)}</g><g fill="${dark}">${trees(32,312,1)}
+${i===1?repeat(3,j=>`<g transform="translate(${95+j*187} ${[172,47,105][j]}) skewY(-6)"><path fill="${wall}" d="M0 0h162v360H0z"/><path d="M162 0l73 29v360l-73-29Z"/>${repeat(8,k=>`<g transform="translate(0 ${k*44})">${windows(5,9,10,30,30)}<path d="M-5 40h167v5H-5z"/><path fill="${near}" d="M173 16l49 19v27l-49-19Z"/></g>`)}</g>`):i===0?`<path fill="${wall}" d="M130 198h533v112H130zM312 104h303v103H312z"/><path d="M103 187h590v15H103zM290 93h351v13H290z"/>${windows(6,329,114,39,67)}${windows(5,158,213,45,91)}${windows(4,470,213,44,91)}${repeat(12,k=>`<path d="M${390+k*6} 210v99" stroke="#794127" stroke-width="3"/>`)}<path d="M95 305h606v13H95Z"/>`:`<path fill="${wall}" d="M138 179h517v132H138z"/><path d="M98 191l78-91h429l95 91z"/>${windows(10,155,201,49,94)}<path fill="${wall}" d="M320 310V166L460 50l137 116v144z"/><path d="M276 183L460 30l180 153h-34L460 57 310 183zM356 170l104-93 102 93Z"/>${windows(5,350,175,45,122)}<path d="M295 225h326v13H295Z"/>`}
+<path d="M0 295Q349 338 800 292V352H0Z"/><g transform="translate(-8 0)">${trees(1,340,4)}<g transform="translate(770 0)">${trees(1,370,4.7)}</g></g></g></svg>`
+}
+const rub=n=>Math.round(n).toLocaleString('ru-RU')+' ₽'
+const line=(k,v)=>`<div class="row line"><span class="muted">${k}</span><b>${v}</b></div>`
+const ltv=l=>(100*l.sum/l.value).toLocaleString('ru-RU',{maximumFractionDigits:1})+'%'
+function summary(l){
+const p=100*l.raised/l.sum
+return `<div class="row"><span class="status">Идёт сбор</span><span class="rating"><span class="bars">▂▄▆ </span> Рейтинг ${l.score}/10</span></div>
+<h2>${l.name}</h2><small>${l.region} · ${l.type.split(', ')[1].split(' и ')[0]}</small>
+<div style="font-size:14px;margin-top:8px">${l.purpose}</div><div class="metrics"><div><small>Ставка годовых</small><strong>${l.rate}%</strong></div><div><small>Срок займа</small><strong>${l.term} мес.</strong></div></div>
+<div class="row"><small>Собрано</small><b class="green">${p}%</b></div>
+<div style="margin-top:5px"><b>${rub(l.raised)}</b> <small>из ${rub(l.sum)}</small></div>
+<div class="track"><div style="width:${p}%"></div></div>
+${line('Минимальный вклад',rub(l.min))}${line('Стоимость залога',rub(l.value))}${line('LTV',ltv(l))}`}
+function render(idx){
+tabs.innerHTML=['Все займы','Дома','Квартиры','Гостиницы'].map((t,j)=>`<button aria-pressed="${idx===j}" class="${idx===j?'on':''}" onclick="render(${j})">${t}</button>`).join('')
+grid.innerHTML=lots.filter(l=>!idx||l.i===idx-1).map(l=>`<article><div class="art">${art(l.i)}<div class="overlay row"><span class="tag">№ ${l.id}</span><button class="share" aria-label="Скопировать ссылку на заём № ${l.id}" title="Скопировать ссылку" onclick="shareLot(${l.id})"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="18" cy="19" r="3"/><circle cx="6" cy="12" r="3"/><path d="M9 10l6-4M9 14l6 4"/></svg></button></div></div>
+<div class="content">${summary(l)}<small>Проценты ежемесячно<br>Основной долг в конце срока</small>
+<div class="actions"><button onclick="details(${l.i})">Подробнее</button><button class="primary" onclick="details(${l.i},true)">Инвестировать</button></div></div></article>`).join('')
+}
+function show(title,html){
+modal.innerHTML=`<div class="top row"><b id="heading">${title}</b><button class="close" aria-label="Закрыть" onclick="modal.close()">×</button></div><div class="detail">${html}</div>`
+modal.showModal();modal.scrollTop=0
+}
+function details(i,focus){
+const l=lots[i]
+show('Заём № '+l.id,`${summary(l)}
+<h3>Цель займа</h3><p>${l.desc}</p><h3>Как вернут заём</h3><p>${l.repay}</p>
+${line('Проценты','Ежемесячно')}${line('Основной долг','В конце срока')}
+<h3>Залог</h3><p><b>${l.type}</b> · ${l.region}</p><p>${l.asset}</p>
+<p class="muted">Сумма займа составляет ${ltv(l)} от рыночной оценки залога (LTV). При продаже цена может оказаться ниже оценки.</p>
+<div class="box"><label for="amount"><b>Сумма инвестиции, ₽</b></label><input id="amount" type="number" step="1" min="${l.min}" max="${l.sum-l.raised}" value="${Math.min(l.sum-l.raised,100000)}" oninput="calculate(${i})"><div id="result" aria-live="polite"></div><small>Примерный доход до налогов и комиссий при своевременных выплатах. Доход не гарантирован.</small></div>
+<div class="actions"><button class="primary" id="invest" onclick="confirmDemo(${i})">Инвестировать</button></div><p class="muted">Демо-режим. Заявка не отправляется, деньги не списываются.</p>`)
+calculate(i)
+if(focus){amount.focus();amount.select();modal.scrollTop=modal.scrollHeight}
+}
+function calculate(i){
+const l=lots[i],n=amount.valueAsNumber,monthly=n*l.rate/1200
+invest.disabled=!amount.validity.valid||!n
+invest.style.opacity=invest.disabled ? .45 : 1
+result.innerHTML=invest.disabled?`<p>Введите целую сумму от ${rub(l.min)} до ${rub(l.sum-l.raised)}.</p>`:line('Проценты в месяц',rub(monthly))+line('Доход за весь срок',rub(monthly*l.term))+line('Возврат в конце срока без процентов',rub(n))
+}
+function confirmDemo(i){
+const n=amount.valueAsNumber,l=lots[i]
+show('Расчёт по займу № '+l.id,`<h3>Инвестиция ${rub(n)}</h3><p>За ${l.term} мес. при ставке ${l.rate}% годовых расчётный доход составит ${rub(n*l.rate*l.term/1200)} до налогов и комиссий.</p><p>Это демонстрация. Заявка не создана, деньги не списаны.</p><div class="actions"><button onclick="modal.close()">К витрине</button></div>`)
+}
+function help(){show('Как это работает',`<h3>Выберите заём</h3><p>В заголовке карточки указан тип залога. Нажмите «Подробнее», чтобы узнать цель займа, источник погашения и характеристики недвижимости.</p><p>LTV показывает, какую долю от оценки залога составляет сумма займа. Рейтинг по шкале от 1 до 10 приведён для примера.</p><h3>Рассчитайте доход</h3><p>«Инвестировать» открывает калькулятор. Для оценки месячных процентов мы умножаем сумму вложения на годовую ставку и делим на 12. Заёмщик может задержать выплаты или не вернуть долг.</p>`)}
+async function shareLot(id){
+const url=location.href.split('#')[0]+'#lot-'+id
+if(location.protocol==='file:'){show('Ссылка на заём № '+id,'<p>Файл открыт на компьютере. Чтобы показать карточку другому человеку, передайте ему HTML-файл и номер займа. После публикации сайта кнопка скопирует прямую ссылку.</p>');return}
+try{await navigator.clipboard.writeText(url);toast.textContent='Ссылка скопирована';setTimeout(()=>toast.textContent='',2400)}catch{prompt('Скопируйте ссылку',url)}
+}
+modal.onclick=e=>{if(e.target===modal){const r=modal.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)modal.close()}}
+function route(){const l=lots.find(l=>'#lot-'+l.id===location.hash);if(l)details(l.i)}
+modal.onclose=()=>{if(location.hash.startsWith('#lot-'))history.replaceState(null,'',location.href.split('#')[0])}
+render(0);route();window.onhashchange=route
+</script></html>
