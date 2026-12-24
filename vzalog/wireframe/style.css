@@ -262,3 +262,16 @@ nav{height:56px}.logo{font-size:20px}.navend .btn{min-height:36px;padding:8px 12
 .subnav{position:static;width:auto;box-shadow:none;background:#f6f6f6;border:0;max-height:none}
 .docLayout{grid-template-columns:1fr;gap:16px}.docMenu{position:static}
 }
+.offers{margin:40px 0;display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.offers .offer{display:flex;flex-direction:column;position:relative;padding:24px;border:1px solid #ddd;border-radius:12px;background:#fafafa;color:#191919;text-decoration:none}
+.offers .offer:nth-child(2){background:#eaeaea}
+.offers .offer:nth-child(3){background:#242424;color:white;border-color:#242424}
+.offer svg{position:absolute;top:20px;right:18px;width:44px;height:44px;padding:10px;background:white;color:#222;border-radius:10px}
+.offer b{font-size:clamp(15px,1.5vw,19px);letter-spacing:-.4px}
+.offer span{margin-top:8px;font-size:14px;opacity:.8}
+.offer strong{font-size:30px;letter-spacing:-1px}
+.offer em{font-weight:600;font-style:normal;font-size:14px;margin-top:30px}
+.offer:hover em,.offer:focus-visible em{text-decoration:underline;text-underline-offset:4px}
+.offers small{grid-column:1/-1;color:#666}
+@media(max-width:940px){.offers .offer{padding:16px}.offer svg{width:32px;height:32px;padding:6px;right:10px;top:12px}}
+@media(max-width:790px){.offers{grid-template-columns:1fr;gap:10px;margin:26px 0}.offer em{position:absolute;right:14px;bottom:20px}.offer strong{font-size:24px}.offer svg{right:14px}.offer span{margin-top:5px}}
