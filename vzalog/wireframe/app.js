@@ -244,8 +244,7 @@ const numbers=()=>`<div class="cols">${[['18 млн ₽','Выдано по 4 з
 const questions=[['Что я получаю при инвестировании?','Право требовать возврат долга и проценты по условиям договора. Долю в недвижимости вы не приобретаете.'],['Как рассчитывается доход?','В примере проценты начисляются на вложенную сумму без капитализации. Налоги, комиссии и задержки платежей уменьшают фактический результат.'],['Что будет, если заёмщик не заплатит?','Возможны переговоры, изменение графика или взыскание. Срок и размер возврата зависят от договора, очередности требований и цены продажи залога. '+link('risks','Подробнее о рисках')]]
 function home(){
  return intro('Инвестиции и займы под залог недвижимости','Выберите проект для инвестиций или привлеките финансирование для бизнеса.',group('<a class="btn solid" href="#gridtop">Выбрать проект ↓</a>',cta('borrowers','Получить заём',false)))+
- '<div id="gridtop">'+listing()+'</div>'+unit('Платформа в цифрах',numbers())+
- unit('Как работает ВЗАЛОГ',cards([['Инвесторам','Сравните сделки, рассчитайте доход и изучите порядок выплат.','investors'],['Заёмщикам','Проверьте требования к недвижимости и оцените стоимость займа.','borrowers'],['Партнёрам','Узнайте, как сопровождать предпринимателей и инвесторов.','partners']]))+
+ '<div id="gridtop">'+listing()+'</div>'+explain()+unit('Платформа в цифрах',numbers())+
  unit('Что обеспечивает заём',`<p>Если бизнес занимает 2,5 млн ₽ под залог дома стоимостью 6,25 млн ₽, сумма займа составляет 40% оценки. Этот показатель называется LTV. Цена продажи может быть ниже оценки.</p>${link('risks','Как проверить залог и оценить риски →')}`)+
  unit('О платформе',`<p>ВЗАЛОГ соединяет предпринимателей и инвесторов. Перед выбором проекта проверьте сведения об операторе и правила работы.</p>${group(link('about'),link('docs'),link('contacts'))}`)+unit('Частые вопросы',faq(questions))
 }
@@ -290,11 +289,77 @@ function borrowers(){
  unit('Этапы финансирования',cards([['01　Заявка','Передайте основные условия и способ связи.'],['02　Проверка','Обсудите оценку залога, ставку и документы.'],['03　Сбор','После согласования условий проект может быть размещён на витрине.']]))+
  '<div id="apply">'+two(form('Предварительная заявка',[['Сумма займа, ₽','number'],['Срок, мес.','number'],['Предмет залога',['Квартира','Дом','Коммерческая недвижимость','Другое']],['Регион'],['Цель займа','message']],'Проверить заявку'),faq([['Какую сумму можно получить?','Решение зависит от финансового состояния бизнеса, оценки залога и условий сделки.'],['Можно ли вернуть заём раньше?','Условия досрочного погашения определяются договором.']]))+'</div>'
 }
-function partners(){
- return intro('Партнёрам','Выберите направление сотрудничества и обсудите условия с командой платформы.')+
- two('<div class="panel"><h2>Агентам инвесторов</h2><p>Подберите проект по сумме и сроку. Поделитесь ссылкой на публичную карточку. Решение принимает инвестор.</p>'+link('projects','Посмотреть проекты →')+'</div>','<div class="panel"><h2>Кредитным брокерам</h2><p>Проверьте готовность клиента предоставить сведения о бизнесе и залоге. Не передавайте персональные данные без согласия.</p>'+link('borrowers','Условия для бизнеса →')+'</div>')+
- unit('Начать сотрудничество',two('<h3>Условия вознаграждения</h3><p>До передачи заявки согласуйте порядок регистрации клиента, основание для начисления комиссии, её размер и срок выплаты. Ставки программы пока не утверждены.</p>',form('Заявка партнёра',[['Направление',['Инвесторы','Заёмщики','Оба направления']],['Имя'],['Компания']],'Проверить заявку')))
+
+const journey=[
+ ['Заявка','Бизнес запрашивает заём','Застройщику нужны материалы для двух домов. Он указывает сумму, срок, источник возврата и предлагает в залог готовый дом.','Заёмщик','Заявка','ВЗАЛОГ','2 500 000 ₽','Сумма на 12 месяцев'],
+ ['Проверка','Платформа проверяет сделку','Команда изучает выручку бизнеса, документы и оценку дома. Заём составляет 40% от оценки в 6,25 млн ₽. После одобрения условия появляются на витрине.','ВЗАЛОГ','Условия','Витрина','40% LTV','Отношение займа к оценке залога'],
+ ['Сбор','Инвесторы выбирают сумму','Инвестор изучает документы и риски, затем подтверждает вложение в кабинете. В примере собрано 1 625 000 ₽ из 2 500 000 ₽.','Инвесторы','Вложения','Сбор средств','875 000 ₽','Осталось собрать'],
+ ['Выдача','Бизнес получает деньги','Допустим, сбор завершился успешно. После оформления залога и выполнения условий договора застройщик получает деньги и закупает материалы.','Сбор средств','Выдача','Заёмщик','2 500 000 ₽','Сумма выдачи в примере'],
+ ['Выплаты','Заёмщик возвращает долг','При вложении 100 000 ₽ под 24% годовых по графику полагается 2 000 ₽ в месяц. В конце срока возвращается основной долг. Возможны задержки и потери.','Заёмщик','Выплаты','Инвесторы','24 000 ₽','Проценты за год до налогов и комиссий']
+]
+function explain(){
+ return unit('Как работает ВЗАЛОГ',`<div id="journey" class="panel">
+ <div class="row"><small>Пример сделки № 9011 · Загородный дом</small><button class="btn" id="playback">Запустить</button></div>
+ <div class="rail">${journey.map(([name],i)=>`<button onclick="manualStep(${i})" aria-label="Шаг ${i+1}. ${name}"><b>0${i+1}</b><span>${name}</span></button>`).join('')}</div>
+ <div id="scene"></div>
+ <div class="row flowFoot"><button class="btn" id="prevStep">← Назад</button><small id="counter"></small><button class="btn" id="nextStep">Далее →</button></div></div>
+ <div class="group paths">${link('investors','Инвесторам →')}${link('borrowers','Заёмщикам →')}${link('partners','Партнёрская программа →')}</div>`)
 }
+let step=0,playing=false,flowTimer,observer
+function playbackState(on){
+ playing=on
+ clearTimeout(flowTimer)
+ playback.textContent=on?'Пауза':step===4?'Сначала':step?'Продолжить':'Запустить'
+ document.getElementById('journey').classList.toggle('running',on)
+ if(on)flowTimer=setTimeout(()=>{if(step===4)playbackState(false);else drawStep(step+1)},7500)
+}
+function drawStep(n){
+ step=n
+ const [,title,desc,from,transfer,to,value,caption]=journey[n]
+ document.querySelectorAll('.rail button').forEach((b,i)=>b.setAttribute('aria-pressed',i===n))
+ scene.innerHTML=`<div class="diagram"><div class="transfer"><b>${from}</b><span>${transfer}<i></i></span><b>${to}</b></div><strong>${value}</strong><small>${caption}</small></div><div><h3>${title}</h3><p>${desc}</p></div>`
+ counter.textContent='Шаг '+(n+1)+' из 5'
+ prevStep.disabled=!n
+ nextStep.textContent=n===4?'Сначала ↺':'Далее →'
+ playbackState(playing)
+}
+function manualStep(n){playing=false;drawStep(n)}
+function initJourney(){
+ manualStep(0)
+ prevStep.onclick=()=>manualStep(step-1)
+ nextStep.onclick=()=>manualStep((step+1)%5)
+ let automatic=!matchMedia('(prefers-reduced-motion: reduce)').matches
+ const box=document.getElementById('journey')
+ box.addEventListener('click',()=>automatic=false,true)
+ playback.onclick=()=>{if(step===4&&!playing)drawStep(0);playbackState(!playing)}
+ observer=new IntersectionObserver(([entry])=>{
+  if(!box.isConnected)return
+  if(entry.intersectionRatio>=.45&&automatic){automatic=false;playbackState(true)}
+  if(!entry.isIntersecting&&playing)playbackState(false)
+ },{threshold:[0,.45]})
+ observer.observe(box)
+}
+const programs=[
+ ['Агентам инвесторов','Поделитесь персональной ссылкой на проект. Инвестор сам выбирает сумму и подтверждает решение.','Первое подтверждённое вложение нового инвестора','Сумма первого вложения','projects','Посмотреть проекты'],
+ ['Кредитным брокерам','Помогите предпринимателю оценить условия и передайте ссылку на заявку. Данные и документы заёмщик предоставляет сам.','Фактическая выдача займа привлечённому бизнесу','Сумма выданного займа','borrowers','Условия для заёмщиков']
+]
+function programText(i){
+ const [title,desc,event,base,key,label]=programs[i]
+ return two(`<h3>${title}</h3><p>${desc}</p>${link(key,label+' →')}`,`<div class="panel pale"><b>Когда начисляется вознаграждение</b><p>${event}.</p><b>Как рассчитывается</b><p>${base} × ставка по договору.</p></div>`)
+}
+function selectProgram(i){
+ document.querySelectorAll('#programs button').forEach((b,k)=>b.setAttribute('aria-pressed',i===k))
+ document.getElementById('programBody').innerHTML=programText(i)
+ document.querySelector('#apply select').selectedIndex=i
+}
+function partners(){
+ return intro('Партнёрская программа','Приводите инвесторов или помогайте бизнесу привлекать финансирование под залог недвижимости.',group('<a href="#apply" class="btn solid">Стать партнёром ↓</a>'))+
+ '<p class="notice">Проект условий для обсуждения. Основания начисления, ставки и сроки выплат требуют согласования.</p>'+
+ `<div class="stages" id="programs">${programs.map(([name],i)=>`<button aria-pressed="${!i}" onclick="selectProgram(${i})">${name}</button>`).join('')}</div><div id="programBody" aria-live="polite">${programText(0)}</div>`+
+ unit('Как стать партнёром',cards([['01　Подайте заявку','Выберите направление и оставьте свои контакты.'],['02　Получите ссылку','Согласуйте условия договора и получите ссылку для приглашения клиентов.'],['03　Сверьте результат','После сделки проверьте реестр начислений и сумму выплаты по договору.']]))+
+ `<div id="apply">${two('<h2>Вопросы о программе</h2>'+faq([['Как закрепить клиента за собой?','В предлагаемой схеме клиент переходит по персональной ссылке и регистрируется. Срок закрепления и порядок учёта повторных обращений нужно указать в договоре.'],['Оплачивается ли сама заявка?','В этой модели комиссия начисляется после сделки. Если клиент только подал заявку, выплаты нет.'],['Когда поступит выплата?','Стороны сверяют сделки за расчётный период. Срок перечисления и порядок работы с отменёнными сделками определяет договор.']]),form('Заявка партнёра',[['Направление',['Инвесторы','Заёмщики','Оба направления']],['Имя'],['Компания']],'Проверить заявку'))}</div>`
+}
+
 function about(){
  return intro('О платформе','ВЗАЛОГ — проект краудлендинговой платформы для финансирования бизнеса под залог недвижимости.')+
  two('<div class="blank">Фотография команды</div>','<h2>Команда и оператор</h2><p>Заёмщики привлекают средства для бизнеса, инвесторы выбирают проекты. В карточке можно изучить залог, источник возврата и условия выплат.</p><p>Перед запуском здесь появятся сведения о руководителях, юридическом лице и подтверждённая запись в реестре Банка России.</p>'+link('docs','Документы и раскрытие информации →'))+
@@ -318,6 +383,7 @@ const pages={index:home,projects:()=>intro('Проекты','Сравните о
 function route(){
  const key=location.hash.slice(1)
  if(['apply','gridtop'].includes(key)&&document.getElementById(key)){document.getElementById(key).scrollIntoView();return}
+ clearTimeout(flowTimer);observer?.disconnect()
  if(modal.open)modal.close()
  page=single&&keys.includes(key)?key:initial
  if(key.startsWith('lot-'))page='projects'
@@ -325,6 +391,7 @@ function route(){
  document.title=titles[page]+' · ВЗАЛОГ'
  root.innerHTML=page==='login'?pages.login():header()+'<main>'+pages[page]()+'</main>'+footer()
  if(document.getElementById('grid'))render(0)
+ if(page==='index')initJourney()
  if(document.getElementById('principal'))recalc()
  window.scrollTo(0,0)
  const l=lots.find(l=>'lot-'+l.id===key)
