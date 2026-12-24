@@ -1,6 +1,6 @@
 from pathlib import Path
 import zipfile
-keys='index projects investors risks borrowers partners about stats docs contacts login'.split()
+keys='index projects investors risks borrowers partners about news blog docs contacts login'.split()
 css=Path('style.css').read_text()
 js=Path('app.js').read_text()
 def make(k,single):

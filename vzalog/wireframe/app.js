@@ -198,18 +198,63 @@ modal.onclick=e=>{if(e.target===modal){const r=modal.getBoundingClientRect();if(
 
 let page
 let kind=0,stage=0,limit=0
-const titles={index:'Главная',projects:'Проекты',investors:'Инвесторам',risks:'Обеспечение и риски',borrowers:'Заёмщикам',partners:'Партнёрам',about:'О платформе',stats:'Статистика',docs:'Документы',contacts:'Контакты',login:'Личный кабинет'}
+const titles={index:'Главная',projects:'Проекты',investors:'Инвесторам',risks:'Обеспечение и риски',borrowers:'Заёмщикам',partners:'Партнёрам',about:'О платформе',news:'Новости',blog:'Блог',docs:'Документы',contacts:'Контакты',login:'Личный кабинет'}
 const href=k=>single?'#'+k:k==='register'?'login.html#register':k+'.html'
 function go(k){location.href=href(k)}
 const link=(k,t=titles[k],cls='')=>`<a href="${href(k)}" class="${cls}" ${page===k?'aria-current="page"':''}>${t}</a>`
 const cta=(k,t,primary=true)=>link(k,t,'btn '+(primary?'solid':''))
 const keys=Object.keys(titles)
 const group=(...links)=>`<div class="group">${links.join('')}</div>`
+const categories=[
+ ['Правила и тарифы','Правила инвестиционной платформы','Тарифы и комиссии','Порядок рассмотрения обращений'],
+ ['Инвесторам','Декларация о рисках','Договор с инвестором','Методика оценки проектов'],
+ ['Заёмщикам','Договор с заёмщиком','Образец договора займа','Условия оформления залога'],
+ ['Партнёрам','Условия партнёрской программы','Образец партнёрского договора'],
+ ['Раскрытие информации','Реквизиты и реестр оператора','Годовые отчёты'],
+ ['Персональные данные','Политика конфиденциальности','Согласие на обработку данных'],
+ ['Архив','Предыдущие редакции документов']
+]
+function docs(){
+ return intro('Документы','Проект перечня для согласования. После юридической проверки здесь появятся файлы и даты вступления в силу.')+
+ '<div class="docLayout"><div class="docMenu">'+categories.map(([t],i)=>`<a href="${subUrl('docs','doc'+i)}">${t}</a>`).join('')+'</div><div>'+
+ categories.map(([t,...items],i)=>`<div id="doc${i}" class="docBlock"><h2>${t}</h2>${items.map(x=>line(x,i===6?'Пока нет':'Готовится')).join('')}</div>`).join('')+link('contacts','Задать вопрос →')+'</div></div>'
+}
+const sections={
+ projects:[['Идёт сбор'],['Профинансированы','funded'],['Погашены','paid']],
+ investors:[['Как инвестировать'],['Калькулятор доходности','calc'],['Обеспечение и риски','','risks']],
+ borrowers:[['Условия займа'],['Калькулятор займа','calc'],['Этапы финансирования','steps']],
+ partners:[['Партнёрская программа'],['Агентам инвесторов','agents'],['Кредитным брокерам','brokers']],
+ about:[['О компании'],['История проекта','history'],['Новости','','news'],['Блог','','blog'],['Контакты','','contacts']],
+ docs:[['Все документы'],...categories.map(([t],i)=>[t,'doc'+i])]
+}
+const subUrl=(k,part)=>href(k)+(part?(single?'/':'#')+part:'')
+function navigation(){
+ return Object.entries(sections).map(([k,items])=>`<details class="navGroup" name="navSections"><summary class="${items.some(([, ,target])=>(target||k)===page)?'current':''}">${titles[k]}${arrow}</summary><div class="subnav">${items.map(([t,part,target])=>`<a href="${subUrl(target||k,part)}">${t}</a>`).join('')}</div></details>`).join('')
+}
+function closeNavigation(){
+ document.querySelectorAll('.navGroup[open]').forEach(n=>n.open=false)
+ document.getElementById('menu')?.classList.remove('open')
+ document.getElementById('burger')?.setAttribute('aria-expanded','false')
+}
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'){
+ const opened=document.querySelector('.navGroup[open]')
+ if(opened){opened.open=false;opened.querySelector('summary').focus()}
+ else closeNavigation()
+ }
+})
+document.addEventListener('click',e=>{
+ const a=e.target.closest('a')
+ if(!e.target.closest('nav')||a){
+ closeNavigation()
+ if(a&&a.href===location.href&&a.closest('nav')){e.preventDefault();route()}
+ }
+})
 const header=()=>`<header><nav>${link('index','ВЗАЛОГ','logo')}
-<div id="menu" class="links">${['projects','investors','borrowers','partners','about','stats'].map(k=>link(k)).join('')}<div class="mobileOnly">${['risks','docs','contacts'].map(k=>link(k)).join('')}</div></div>
+<div id="menu" class="links">${navigation()}</div>
 <div class="navend"><button class="btn" id="burger" aria-controls="menu" aria-expanded="false" onclick="this.setAttribute('aria-expanded',document.getElementById('menu').classList.toggle('open'))">Меню</button>${cta('login','Войти')}</div></nav></header>`
 function footer(){
- return `<footer><div class="foot"><div class="footlinks">${[['ВЗАЛОГ','index','about','contacts'],['Инвестиции','projects','investors','risks'],['Сотрудничество','borrowers','partners','login'],['Информация','stats','docs']].map(([title,...items])=>`<div><b>${title}</b>${items.map(k=>link(k)).join('')}</div>`).join('')}</div>Прототип для согласования. Данные и условия вымышлены. Регистрация и платежи отключены. Инвестиции связаны с риском потери средств.</div></footer>`
+ return `<footer><div class="foot"><div class="footlinks">${[['ВЗАЛОГ','index','about','contacts'],['Инвестиции','projects','investors','risks'],['Сотрудничество','borrowers','partners','login'],['Информация','news','blog','docs']].map(([title,...items])=>`<div><b>${title}</b>${items.map(k=>link(k)).join('')}</div>`).join('')}</div>Прототип для согласования. Данные и условия вымышлены. Регистрация и платежи отключены. Инвестиции связаны с риском потери средств.</div></footer>`
 }
 const intro=(title,text,buttons='')=>`<div class="intro"><div class="crumb">${page==='index'?'ВЗАЛОГ　 /　Прототип':link('index')+'　/　'+titles[page]}</div><h1>${title}</h1><p>${text}</p>${buttons}</div>`
 const unit=(t,body)=>`<div class="section"><h2>${t}</h2>${body}</div>`
@@ -224,7 +269,7 @@ const historyLots=[
 ]
 function archive(){
  const shown=historyLots.filter(([s,k])=>s===stage&&(!kind||k===kind-1))
- grid.innerHTML=shown.map(([s,k,id,sum,rate,term,status])=>`<article><div class="blank">Фото залога · № ${id}</div><div class="content"><small>${status}</small><h2>${lots[k].name}</h2>${line('Сумма займа',rub(sum))}${line('Ставка',rate+'% годовых')}${line('Срок',term+' мес.')}${line('Возвращено долга',rub(s===2?sum:0))}${s===2?line('Выплачено процентов',rub(sum*rate*term/1200)):line('Основной долг','В конце срока')}<div class="actions"><button onclick="go('stats')">Статистика платформы</button></div></div></article>`).join('')
+ grid.innerHTML=shown.map(([s,k,id,sum,rate,term,status])=>`<article><div class="blank">Фото залога · № ${id}</div><div class="content"><small>${status}</small><h2>${lots[k].name}</h2>${line('Сумма займа',rub(sum))}${line('Ставка',rate+'% годовых')}${line('Срок',term+' мес.')}${line('Возвращено долга',rub(s===2?sum:0))}${s===2?line('Выплачено процентов',rub(sum*rate*term/1200)):line('Основной долг','В конце срока')}</div></article>`).join('')
  if(!shown.length)emptyGrid()
 }
 function emptyGrid(){grid.innerHTML='<div class="panel">По этим условиям проектов нет.<div class="actions"><button onclick="resetFilter()">Сбросить фильтры</button></div></div>'}
@@ -240,11 +285,10 @@ function listing(all=false){
  <div class="filters"><div class="tabs" id="tabs"></div><select id="budget" aria-label="Минимальный вклад" onchange="limit=+this.value;render()" ${all?'':'hidden'}><option value="0">Любой минимальный вклад</option><option value="10000">До 10 000 ₽</option><option value="25000">До 25 000 ₽</option><option value="50000">До 50 000 ₽</option></select></div>
  <div class="notice">Демонстрационные сделки. Залог не гарантирует возврат денег. ${link('risks','Как оценить риск')}</div><div id="grid"></div>`
 }
-const numbers=()=>`<div class="cols">${[['18 млн ₽','Выдано по 4 займам'],['8 млн ₽','Возвращено основного долга'],['2 из 4','Займа полностью погашены']].map(([v,d])=>`<div class="panel pale"><b class="stat">${v}</b><br>${d}</div>`).join('')}</div><p class="notice">Пример данных за весь период. По одному из двух действующих займов есть просрочка. ${link('stats','Разбор показателей →')}</p>`
 const questions=[['Что я получаю при инвестировании?','Право требовать возврат долга и проценты по условиям договора. Долю в недвижимости вы не приобретаете.'],['Как рассчитывается доход?','В примере проценты начисляются на вложенную сумму без капитализации. Налоги, комиссии и задержки платежей уменьшают фактический результат.'],['Что будет, если заёмщик не заплатит?','Возможны переговоры, изменение графика или взыскание. Срок и размер возврата зависят от договора, очередности требований и цены продажи залога. '+link('risks','Подробнее о рисках')]]
 function home(){
  return intro('Инвестиции и займы под залог недвижимости','Выберите проект для инвестиций или привлеките финансирование для бизнеса.',group('<a class="btn solid" href="#gridtop">Выбрать проект ↓</a>',cta('register','Получить заём',false)))+
- '<div id="gridtop">'+listing()+'</div>'+explain()+unit('Платформа в цифрах',numbers())+
+ '<div id="gridtop">'+listing()+'</div>'+explain()+
  unit('Что обеспечивает заём',`<p>Если бизнес занимает 2,5 млн ₽ под залог дома стоимостью 6,25 млн ₽, сумма займа составляет 40% оценки. Этот показатель называется LTV. Цена продажи может быть ниже оценки.</p>${link('risks','Как проверить залог и оценить риски →')}`)+
  unit('О платформе',`<p>ВЗАЛОГ соединяет предпринимателей и инвесторов. Перед выбором проекта проверьте сведения об операторе и правила работы.</p>${group(link('about'),link('docs'),link('contacts'))}`)+unit('Частые вопросы',faq(questions))
 }
@@ -281,7 +325,7 @@ function risks(){
  two(`<h2>Что означает LTV</h2><p>Разделите сумму займа на рыночную оценку недвижимости. Чем выше доля, тем меньше запас на случай падения цены и расходов на взыскание.</p><p>Даже низкий LTV не показывает, достаточно ли у бизнеса денег для выплаты процентов.</p>`,
  `<div class="panel pale"><h3>Пример расчёта</h3>${line('Стоимость дома','6 250 000 ₽')}${line('Заём','2 500 000 ₽')}<div class="track"><div style="width:40%"></div></div>${line('LTV','40%')}<small>Оценка не фиксирует цену будущей продажи.</small></div>`)+
  unit('Что проверить',cards([['Заёмщик','Выручка, текущие обязательства и источник погашения долга.'],['Недвижимость','Собственник, дата оценки, обременения и очередь залога.'],['Договор','График выплат, досрочный возврат, полномочия по взысканию и расходы.']]))+
- unit('Если выплаты задерживаются',faq([questions[2],['Чем рискует инвестор при продаже залога?','Расходы на реализацию и требования с более высоким приоритетом могут сократить поступления. Часть вложений можно потерять.']]))+group(link('stats'),link('docs'),link('projects'))
+ unit('Если выплаты задерживаются',faq([questions[2],['Чем рискует инвестор при продаже залога?','Расходы на реализацию и требования с более высоким приоритетом могут сократить поступления. Часть вложений можно потерять.']]))+group(link('docs'),link('projects'))
 }
 function join(title,desc){
  return '<div class="panel pale"><h2>'+title+'</h2><p>'+desc+'</p>'+group(cta('register','Зарегистрироваться в ЛК'),link('login','Уже есть аккаунт? Войти'))+'</div>'
@@ -363,30 +407,33 @@ function partners(){
  two('<h2>Вопросы о программе</h2>'+faq([['Как закрепить клиента за собой?','В предлагаемой схеме клиент переходит по персональной ссылке и регистрируется. Срок закрепления и порядок учёта повторных обращений нужно указать в договоре.'],['Оплачивается ли регистрация клиента?','В этой модели комиссия начисляется после сделки. Если клиент только зарегистрировался, выплаты нет.'],['Когда поступит выплата?','Стороны сверяют сделки за расчётный период. Срок перечисления и порядок работы с отменёнными сделками определяет договор.']]),join('Стать партнёром','Перейдите в личный кабинет для регистрации и выбора направления.'))
 }
 
+function publications(type){
+ const news=type==='news'
+ const posts=news?[
+ ['В карточках появился остаток сбора','Теперь рядом с суммой займа и собранными средствами видно, сколько ещё нужно собрать. Например, если из 2,5 млн ₽ собрано 1 625 000 ₽, остаток составит 875 000 ₽.', 'projects','Перейти к проектам'],
+ ['Документы собраны в одном разделе','В меню можно сразу выбрать документы для инвестора, заёмщика или партнёра. В прототипе показан предварительный перечень.', 'docs','Посмотреть перечень']
+ ]:[
+ ['Как читать LTV в карточке займа','Разделите сумму займа на оценку залога. При займе 2,5 млн ₽ и оценке 6,25 млн ₽ получится 40%. При взыскании имущество могут продать дешевле оценки. Учитывайте также расходы на продажу.', 'risks','Разобраться в рисках'],
+ ['Как рассчитать проценты за месяц','Для займа с равными ежемесячными выплатами процентов и возвратом долга в конце срока умножьте вложение на годовую ставку и разделите на 12. При 100 000 ₽ и 24% годовых получится 2 000 ₽ до налогов и комиссий. Выплаты не гарантированы.', 'investors','Перейти к условиям']
+ ]
+ return intro(titles[type],news?'Обновления платформы. Примеры новостей для прототипа.':'Разбираем условия займов на примерах.')+
+ group(link('news'),link('blog'))+posts.map(([title,text,k,label])=>unit(title,'<p>'+text+'</p>'+link(k,label+' →'))).join('')
+}
 function about(){
  return intro('О платформе','ВЗАЛОГ — проект краудлендинговой платформы для финансирования бизнеса под залог недвижимости.')+
  two('<div class="blank">Фотография команды</div>','<h2>Команда и оператор</h2><p>Заёмщики привлекают средства для бизнеса, инвесторы выбирают проекты. В карточке можно изучить залог, источник возврата и условия выплат.</p><p>Перед запуском здесь появятся сведения о руководителях, юридическом лице и подтверждённая запись в реестре Банка России.</p>'+link('docs','Документы и раскрытие информации →'))+
- unit('История проекта',cards([['Концепция','Витрина займов с открытой информацией об обеспечении.'],['Сегодня','Согласование структуры и проверка пользовательских сценариев.'],['Следующий этап','Подготовка правил, кабинетов и первой публикации проектов.']]))+group(link('stats'),link('contacts'))
-}
-function stats(){
- return intro('Статистика','Учебная выборка из четырёх выданных займов. Открытые сборы в показатели не входят.')+numbers()+
- unit('Состояние портфеля',two(`<div class="panel">${line('В графике · 1 заём','4 000 000 ₽')}${line('Есть просрочка · 1 заём','6 000 000 ₽')}${line('Остаток основного долга','10 000 000 ₽')}</div>`,
- '<p>По займу № 8091 платёж задержан на 14 дней. В таблице приведён весь остаток долга по этому займу. Размер просроченного платежа учитывается отдельно.</p>'))+
- unit('Результаты погашенных займов',line('Погашено в срок','2 из 2')+line('Выплачено процентов','1 800 000 ₽')+faq([['Как считаем показатели?','Суммы выдач учитываются один раз. В возвратах учитываем только основной долг. Проценты по погашенным займам показаны отдельно. История не гарантирует будущую доходность.'],['Дефолты и взыскание','В учебных данных нет примеров дефолта и взыскания. Для рабочей версии нужны период отчёта, определение дефолта, суммы взыскания и расходы.']]))+cta('projects','Открыть каталог')
-}
-function docs(){
- return intro('Документы','Перечень для согласования. Действующие редакции, даты и файлы появятся после юридической проверки.')+
- [['Оператор и раскрытие информации','Реквизиты и реестр оператора','Правила платформы','Годовые отчёты'],['Сделки','Условия займа и залога','Тарифы и комиссии','Декларация о рисках'],['Данные пользователей','Политика конфиденциальности','Согласие на обработку данных']].map(([t,...list])=>unit(t,list.map(x=>line(x,'Готовится')).join(''))).join('')+link('contacts','Задать вопрос →')
+ unit('История проекта',cards([['Концепция','Витрина займов с открытой информацией об обеспечении.'],['Сегодня','Согласование структуры и проверка пользовательских сценариев.'],['Следующий этап','Подготовка правил, кабинетов и первой публикации проектов.']]))+group(link('contacts'))
 }
 function contacts(){
  return intro('Контакты','Выберите тему обращения. В прототипе форма проверяет заполнение полей.')+
  two('<h2>Связаться с командой</h2><p>Телефон, почта, адрес и часы работы появятся после подтверждения контактов оператора.</p>'+faq([['Вопрос по проекту','Укажите номер займа. Не включайте в сообщение пароли или паспортные данные.'],['Обращение или жалоба','Укажите дату события и опишите ситуацию. Официальный порядок рассмотрения будет опубликован в документах.']])+link('docs'),form('Задать вопрос',[['Тема',['Инвестиции','Получение займа','Партнёрство','Обращение или жалоба']],['Имя'],['Сообщение','message']],'Проверить обращение'))
 }
-const pages={index:home,projects:()=>intro('Проекты','Сравните открытые сборы и посмотрите, как исполнялись предыдущие сделки.')+listing(true),investors,risks,borrowers,partners,about,stats,docs,contacts,login:()=>location.hash==='#register'?
+const pages={index:home,projects:()=>intro('Проекты','Сравните открытые сборы и посмотрите, как исполнялись предыдущие сделки.')+listing(true),investors,risks,borrowers,partners,about,news:()=>publications('news'),blog:()=>publications('blog'),docs,contacts,login:()=>location.hash==='#register'?
  `<div class="login"><small>ВЗАЛОГ · Личный кабинет</small><h1>Регистрация</h1><p>Здесь начнётся регистрация в личном кабинете. В прототипе создание аккаунта отключено.</p>${link('login','Уже есть аккаунт? Войти')}${link('index','← На главную')}</div>`:
  '<div class="login"><h1>Личный кабинет</h1><label>Логин<input type="text" autocomplete="off"></label><label>Пароль<input type="password" autocomplete="off"></label>'+link('register','Зарегистрироваться')+link('index','← На главную')+'</div>'}
 function route(){
- const key=location.hash.slice(1)
+ const [key,sub]=location.hash.slice(1).split('/')
+ const part=single?sub:key
  if(['gridtop'].includes(key)&&document.getElementById(key)){document.getElementById(key).scrollIntoView();return}
  clearTimeout(flowTimer);observer?.disconnect()
  if(modal.open)modal.close()
@@ -399,6 +446,13 @@ function route(){
  if(page==='index')initJourney()
  if(document.getElementById('principal'))recalc()
  window.scrollTo(0,0)
+ if(page==='projects'&&['paid','funded'].includes(part))changeStage(part==='paid'?2:1)
+ if(page==='partners'&&['agents','brokers'].includes(part))selectProgram(part==='brokers'?1:0)
+ const target=part==='calc'?document.getElementById('principal')?.closest('.panel'):
+ part==='steps'||part==='history'?document.querySelector('main .section'):
+ ['agents','brokers'].includes(part)?document.getElementById('programs'):
+ /^doc[0-6]$/.test(part)?document.getElementById(part):null
+ target?.scrollIntoView()
  const l=lots.find(l=>'lot-'+l.id===key)
  if(l)details(l.i)
 }
